@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تحدي الشباب الجماعي | توب 10 ولعبة التخمين</title>
-    <!-- خطوط عربية واضحة وعصرية -->
+    <!-- استيراد خط Cairo و Tajawal للواجهة العربية -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- PeerJS للمزامنة المباشرة بين الأجهزة عبر WebRTC بدون سيرفر خلفي -->
+    <!-- PeerJS للمزامنة المباشرة بين الأجهزة -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
     <script>
         tailwind.config = {
@@ -19,16 +19,13 @@
                     fontFamily: {
                         cairo: ['Cairo', 'sans-serif'],
                         tajawal: ['Tajawal', 'sans-serif'],
-                    },
-                    colors: {
-                        darkbg: '#090d16',
-                        cardbg: '#111827',
                     }
                 }
             }
         }
     </script>
     <style>
+        /* تنسيقات الخلفية الداكنة والزجاجية والرسوم المتحركة */
         body {
             font-family: 'Cairo', 'Tajawal', sans-serif;
             background-color: #090d16;
@@ -42,7 +39,7 @@
         }
 
         .glass-panel {
-            background: rgba(17, 24, 39, 0.76);
+            background: rgba(17, 24, 39, 0.78);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.09);
@@ -57,7 +54,7 @@
         }
 
         .glass-card:hover {
-            border-color: rgba(6, 182, 212, 0.42);
+            border-color: rgba(6, 182, 212, 0.45);
             transform: translateY(-2px);
         }
 
@@ -69,7 +66,7 @@
 
         .slot-revealed {
             animation: flipReveal 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.18));
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(6, 182, 212, 0.18));
             border-color: rgba(16, 185, 129, 0.55);
         }
 
@@ -144,7 +141,7 @@
                     <span>الفئات (<span id="header-selected-count">200</span>/200)</span>
                 </button>
 
-                <!-- زر الصوت -->
+                <!-- زر كتم/تشغيل الصوت -->
                 <button id="sound-toggle-btn" onclick="toggleSound()" title="تشغيل/كتم الصوت" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-200 transition">
                     <span id="sound-icon">🔊</span>
                 </button>
@@ -160,16 +157,13 @@
     <!-- المحتوى الرئيسي -->
     <main class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
 
-        <!-- ========================================================= -->
-        <!-- 1. شاشة البروفايل والانضمام/إنشاء الغرفة (Lobby & Profile) -->
-        <!-- ========================================================= -->
+        <!-- 1. شاشة البروفايل والانضمام/إنشاء الغرفة -->
         <section id="lobby-screen" class="space-y-6">
             <!-- بطاقة ملف تعريف اللاعب (الاسم + الصورة الشخصية) -->
             <div class="glass-panel rounded-3xl p-6 sm:p-7">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     <div class="flex flex-col sm:flex-row items-center gap-5">
-                        <!-- معاينة الصورة الشخصية وزر الرفع -->
-                        <div class="relative group shrink-0">
+                        <div class="relative shrink-0">
                             <img id="profile-avatar-preview" src="" alt="صورة اللاعب" class="w-24 h-24 rounded-3xl object-cover border-2 border-cyan-400/60 shadow-lg bg-slate-800">
                             <label for="profile-photo-input" class="absolute -bottom-2 -right-2 px-2.5 py-1 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-[11px] cursor-pointer shadow-lg transition">
                                 📷 رفع صورة
@@ -177,7 +171,6 @@
                             <input type="file" id="profile-photo-input" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
                         </div>
 
-                        <!-- إدخال الاسم المستعار واختيار صورة رمزية جاهزة -->
                         <div class="space-y-3 text-center sm:text-right flex-1">
                             <div>
                                 <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 mb-1">
@@ -193,10 +186,7 @@
                                 </button>
                             </div>
 
-                            <!-- صور رمزية سريعة جاهزة -->
-                            <div id="preset-avatars-bar" class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
-                                <!-- يملأ عبر JS -->
-                            </div>
+                            <div id="preset-avatars-bar" class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1"></div>
                         </div>
                     </div>
 
@@ -221,16 +211,16 @@
                 </div>
             </div>
 
-            <!-- إعدادات إنشاء الغرفة الجديدة (للمضيف) -->
+            <!-- إعدادات إنشاء الغرفة الجديدة -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- العمود الأيمن: نظام الأفرقة، الجولات، المؤقت (7 أعمدة) -->
+                <!-- العمود الأيمن: الأفرقة والمجالات -->
                 <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-5">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                         <div>
                             <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
                                 <span>🛡️</span> إعدادات الأفرقة واللعب الجماعي
                             </h3>
-                            <p class="text-xs text-slate-400">يمكنك اللعب بتيمات متعددة أو بدون تيمات، وتنقل اللاعبين بضغطة زر داخل الغرفة</p>
+                            <p class="text-xs text-slate-400">اختر أفرقة متعددة أو لعب بدون تيمات، ويمكن للمضيف تبديل التيمات داخل الغرفة</p>
                         </div>
 
                         <div class="inline-flex p-1 rounded-2xl bg-slate-900/90 border border-white/10">
@@ -243,7 +233,6 @@
                         </div>
                     </div>
 
-                    <!-- إعداد الأفرقة -->
                     <div id="teams-config-area" class="space-y-4">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-bold text-slate-300">عدد التيمات: <span id="team-count-label" class="text-cyan-400 font-black">2</span></span>
@@ -252,38 +241,31 @@
                                 <button onclick="changeTeamCount(1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 font-black text-lg">+</button>
                             </div>
                         </div>
-                        <div id="teams-inputs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <!-- يملأ ديناميكياً -->
-                        </div>
+                        <div id="teams-inputs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                     </div>
 
-                    <!-- إعداد بدون تيمات -->
                     <div id="solo-config-area" class="hidden space-y-3">
                         <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10 text-xs sm:text-sm text-slate-300 leading-relaxed">
-                            في وضع <strong class="text-purple-300">بدون تيمات</strong>: يتنافس كل لاعب باسمه وصورته بشكل فردي، ويمكن للمضيف أيضاً إلحاق أي لاعب بتيم في أي وقت من لوحة التحكم داخل الغرفة.
+                            في وضع <strong class="text-purple-300">بدون تيمات</strong>: يتنافس كل لاعب باسمه وصورته بشكل فردي، ويمكن للمضيف إلحاق أي لاعب بتيم في أي وقت من داخل الغرفة.
                         </div>
                     </div>
 
-                    <!-- الأقسام الـ 7 السريعة -->
                     <div class="pt-2 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold text-slate-400">المجالات الـ 7 (200 فئة)</span>
                             <button onclick="openCategoriesModal()" class="text-xs font-bold text-cyan-400 hover:underline">بحث وتحديد الفئات ←</button>
                         </div>
-                        <div id="sections-quick-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <!-- يملأ ديناميكياً -->
-                        </div>
+                        <div id="sections-quick-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                     </div>
                 </div>
 
-                <!-- العمود الأيسر: نمط اللعبة، عدد الجولات، المؤقت، زر إنشاء الغرفة (5 أعمدة) -->
+                <!-- العمود الأيسر: الجولات والمؤقت وإنشاء الغرفة -->
                 <div class="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between">
                     <div class="space-y-5">
                         <h3 class="text-lg font-extrabold text-white border-b border-white/10 pb-4 flex items-center gap-2">
                             <span>⚙️</span> إعدادات الجولات والنمط
                         </h3>
 
-                        <!-- نمط الأسئلة -->
                         <div class="space-y-2">
                             <label class="text-xs font-bold text-slate-400 block">نوع التحدي</label>
                             <div class="grid grid-cols-3 gap-2">
@@ -305,7 +287,6 @@
                             </div>
                         </div>
 
-                        <!-- عدد الجولات -->
                         <div class="space-y-2">
                             <div class="flex items-center justify-between">
                                 <label class="text-xs font-bold text-slate-400">عدد الجولات</label>
@@ -320,7 +301,6 @@
                             </div>
                         </div>
 
-                        <!-- المؤقت -->
                         <div class="space-y-2">
                             <label class="text-xs font-bold text-slate-400 block">مؤقت التفكير لكل جولة</label>
                             <div class="grid grid-cols-5 gap-2">
@@ -332,7 +312,6 @@
                             </div>
                         </div>
 
-                        <!-- ملخص الفئات -->
                         <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-white/10 flex items-center justify-between">
                             <div>
                                 <div class="text-[11px] text-slate-400">الفئات المفعّلة</div>
@@ -344,7 +323,6 @@
                         </div>
                     </div>
 
-                    <!-- زر إنشاء الغرفة وتوليد كود الدعوة -->
                     <button onclick="createHostRoom()" class="w-full mt-6 py-4 rounded-2xl bg-gradient-to-l from-cyan-500 via-purple-600 to-indigo-600 hover:opacity-95 font-black text-base text-white shadow-xl shadow-purple-600/30 flex items-center justify-center gap-2 transition transform hover:scale-[1.01]">
                         <span>🚀</span> إنشاء غرفة وتوليد كود الدعوة
                     </button>
@@ -352,18 +330,15 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- 2. غرفة الانتظار وساحة اللعب المتزامنة (Room & Gameplay) -->
-        <!-- ========================================================= -->
+        <!-- 2. غرفة الانتظار وساحة اللعب المتزامنة -->
         <section id="room-screen" class="hidden space-y-5">
-
-            <!-- شريط كود الدعوة ورابط المشاركة وحالة الغرفة -->
+            <!-- شريط كود الدعوة وتشخيص الاتصال -->
             <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-cyan-500/25">
                 <div class="flex flex-wrap items-center gap-3 sm:gap-4">
                     <div>
                         <div class="text-[11px] font-bold text-slate-400">كود دعوة الغرفة (أعطه لخوياك)</div>
                         <div class="flex items-center gap-2 mt-0.5">
-                            <span id="room-code-display" class="text-2xl sm:text-3xl font-black tracking-widest text-amber-300 select-all">D7S-94K2</span>
+                            <span id="room-code-display" class="text-2xl sm:text-3xl font-black tracking-widest text-amber-300 select-all">---</span>
                             <button onclick="copyInviteCode()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold transition">
                                 📋 نسخ الكود
                             </button>
@@ -384,11 +359,15 @@
                             <span id="room-sync-mode-badge" class="px-2.5 py-1 rounded-xl bg-slate-800 border border-white/10 text-slate-300 text-[11px] font-bold">
                                 🌐 مزامنة فورية
                             </span>
+                            <button id="retry-conn-btn" onclick="retryRoomConnection()" class="hidden px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-[11px] font-black transition">
+                                🔄 إعادة محاولة الاتصال
+                            </button>
                         </div>
+                        <p id="connection-diag-msg" class="text-[11px] text-slate-400"></p>
                     </div>
                 </div>
 
-                <!-- أزرار تحكم المضيف لبدء اللعبة أو الانتقال بين الجولات -->
+                <!-- أزرار تحكم المضيف -->
                 <div id="host-stage-controls" class="flex flex-wrap items-center gap-2">
                     <button id="host-start-game-btn" onclick="hostStartMatch()" class="px-5 py-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-cyan-600 hover:opacity-95 text-slate-950 font-black text-sm shadow-lg transition">
                         ▶️ ابدأ اللعب للجميع
@@ -402,7 +381,7 @@
                 </div>
             </div>
 
-            <!-- شريط المؤقت أثناء اللعب -->
+            <!-- شريط المؤقت -->
             <div id="timer-container" class="hidden glass-panel rounded-2xl p-4">
                 <div class="flex items-center justify-between text-xs font-bold mb-1.5">
                     <span class="text-slate-300 flex items-center gap-1.5">⏱️ الوقت المتبقي للجولة</span>
@@ -417,13 +396,9 @@
                 </div>
             </div>
 
-            <!-- التخطيط الرئيسي: ساحة اللعب/الانتظار (8 أعمدة) + قائمة اللاعبين والتيمات والتحكم (4 أعمدة) -->
+            <!-- ساحة اللعب + قائمة اللاعبين والتيمات -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-                <!-- العمود الأيمن: ساحة اللعب أو غرفة الانتظار (8 أعمدة) -->
                 <div class="lg:col-span-8 glass-panel rounded-3xl p-5 sm:p-7 space-y-6">
-
-                    <!-- حالة الانتظار قبل بدء المباراة -->
                     <div id="waiting-room-panel" class="text-center py-10 space-y-4">
                         <div class="w-20 h-20 mx-auto rounded-3xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-4xl">
                             🎮
@@ -437,7 +412,6 @@
                         </div>
                     </div>
 
-                    <!-- حالة اللعب النشط -->
                     <div id="active-match-panel" class="hidden space-y-6">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
                             <div class="flex flex-wrap items-center gap-2">
@@ -456,14 +430,9 @@
                             </span>
                         </div>
 
-                        <!-- نص السؤال -->
                         <div class="space-y-1.5">
-                            <h2 id="question-title" class="text-xl sm:text-3xl font-black text-white leading-relaxed">
-                                ...
-                            </h2>
-                            <p id="question-subtitle" class="text-xs sm:text-sm text-slate-400">
-                                ...
-                            </p>
+                            <h2 id="question-title" class="text-xl sm:text-3xl font-black text-white leading-relaxed">...</h2>
+                            <p id="question-subtitle" class="text-xs sm:text-sm text-slate-400">...</p>
                         </div>
 
                         <!-- وضع TOP 10 -->
@@ -479,10 +448,7 @@
                                     👁️ كشف الكل
                                 </button>
                             </div>
-
-                            <div id="top10-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <!-- 10 خانات -->
-                            </div>
+                            <div id="top10-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                         </div>
 
                         <!-- وضع التخمين والأسئلة -->
@@ -516,7 +482,7 @@
                             </div>
                         </div>
 
-                        <!-- لوحة منح النقاط السريعة (للمضيف) -->
+                        <!-- لوحة منح النقاط للمضيف -->
                         <div id="host-award-panel" class="hidden pt-4 border-t border-white/10 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs sm:text-sm font-extrabold text-slate-300">
@@ -528,16 +494,13 @@
                                     <button onclick="setQuickAwardValue(5)" id="pts-val-5" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold">+5 (سرقة)</button>
                                 </div>
                             </div>
-                            <div id="quick-award-targets" class="flex flex-wrap gap-2">
-                                <!-- أزرار التيمات واللاعبين -->
-                            </div>
+                            <div id="quick-award-targets" class="flex flex-wrap gap-2"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- العمود الأيسر: قائمة اللاعبين، التيمات، وصلاحيات المضيف (4 أعمدة) -->
+                <!-- العمود الأيسر: نقاط التيمات وقائمة اللاعبين -->
                 <div class="lg:col-span-4 space-y-5">
-                    <!-- لوحة نقاط التيمات (إذا كان نظام التيمات مفعلاً) -->
                     <div id="teams-scoreboard-card" class="glass-panel rounded-3xl p-5 space-y-3">
                         <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                             <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
@@ -547,12 +510,9 @@
                                 تبديل الدور 🔁
                             </button>
                         </div>
-                        <div id="teams-scoreboard-list" class="space-y-2">
-                            <!-- يملأ ديناميكياً -->
-                        </div>
+                        <div id="teams-scoreboard-list" class="space-y-2"></div>
                     </div>
 
-                    <!-- قائمة اللاعبين بالاسم والصورة + أدوات المضيف (تبديل التيمات والطرد) -->
                     <div class="glass-panel rounded-3xl p-5 space-y-3">
                         <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                             <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
@@ -560,18 +520,13 @@
                             </h3>
                             <span id="host-controls-hint" class="hidden text-[11px] font-bold text-amber-300">صلاحيات المضيف مفعّلة</span>
                         </div>
-
-                        <div id="room-players-list" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
-                            <!-- بطاقات اللاعبين بالصور وأزرار تبديل التيم والطرد -->
-                        </div>
+                        <div id="room-players-list" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- 3. شاشة التتويج النهائية (Podium Screen) -->
-        <!-- ========================================================= -->
+        <!-- 3. شاشة التتويج النهائية -->
         <section id="podium-screen" class="hidden space-y-6">
             <div class="glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-6">
                 <div class="space-y-2">
@@ -582,13 +537,8 @@
                     <p class="text-slate-400 text-sm">مبروك للفائزين وحظاً أوفر لبقية الشباب في الجلسات القادمة</p>
                 </div>
 
-                <div id="podium-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto pt-4 items-end">
-                    <!-- يملأ ديناميكياً -->
-                </div>
-
-                <div id="final-standings-list" class="max-w-2xl mx-auto space-y-2 pt-4 text-right">
-                    <!-- يملأ ديناميكياً -->
-                </div>
+                <div id="podium-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto pt-4 items-end"></div>
+                <div id="final-standings-list" class="max-w-2xl mx-auto space-y-2 pt-4 text-right"></div>
 
                 <div class="flex flex-wrap justify-center gap-3 pt-4">
                     <button id="host-play-again-btn" onclick="hostStartMatch()" class="hidden px-6 py-3.5 rounded-2xl bg-gradient-to-l from-cyan-500 to-purple-600 hover:opacity-95 text-white font-black text-sm shadow-xl transition">
@@ -600,12 +550,9 @@
                 </div>
             </div>
         </section>
-
     </main>
 
-    <!-- ========================================================= -->
     <!-- نافذة مستكشف وبحث الـ 200 فئة -->
-    <!-- ========================================================= -->
     <div id="categories-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
         <div class="glass-panel bg-slate-900/95 w-full max-w-5xl max-h-[90vh] rounded-3xl border border-white/15 flex flex-col overflow-hidden shadow-2xl">
             <div class="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between gap-3">
@@ -639,14 +586,10 @@
                     </div>
                 </div>
 
-                <div id="modal-section-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
-                    <!-- فلاتر الأقسام -->
-                </div>
+                <div id="modal-section-filters" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
             </div>
 
-            <div id="categories-modal-grid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 flex-1">
-                <!-- شبكة الـ 200 فئة -->
-            </div>
+            <div id="categories-modal-grid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 flex-1"></div>
 
             <div class="p-4 border-t border-white/10 bg-slate-950/80 flex items-center justify-between gap-3">
                 <div class="text-xs sm:text-sm font-bold text-slate-300">
@@ -659,24 +602,23 @@
         </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- المنطق البرمجي الكامل: البروفايل، الغرف، المزامنة، والـ 200 فئة -->
-    <!-- ========================================================= -->
     <script>
         /* -----------------------------------------------------------
-           1. المؤثرات الصوتية (Web Audio API)
+           1. المؤثرات الصوتية والإشعارات
         ----------------------------------------------------------- */
         let soundEnabled = true;
         let audioCtx = null;
 
         function initAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {}
         }
 
         function playTone(freq, type = 'sine', duration = 0.14, vol = 0.12, delay = 0) {
@@ -746,11 +688,11 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
         /* -----------------------------------------------------------
-           2. صور رمزية SVG جاهزة + تصغير الصور المرفوعة إلى Base64
+           2. الصور الرمزية ومعالجة الصور المرفوعة إلى Base64
         ----------------------------------------------------------- */
         function createSvgAvatar(bg1, bg2, emoji) {
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="128" height="128" rx="36" fill="url(#g)"/><text x="64" y="82" font-size="60" text-anchor="middle">${emoji}</text></svg>`;
@@ -769,26 +711,26 @@
         function handlePhotoUpload(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    // تصغير الصورة إلى 160x160 وضغطها لتنتقل بسلاسة بين اللاعبين
-                    const canvas = document.createElement('canvas');
-                    const size = 160;
-                    canvas.width = size;
-                    canvas.height = size;
-                    const ctx = canvas.getContext('2d');
-
-                    const minSide = Math.min(img.width, img.height);
-                    const sx = (img.width - minSide) / 2;
-                    const sy = (img.height - minSide) / 2;
-
-                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.78);
-                    setMyProfileAvatar(compressedBase64);
-                    showToast('تم رفع وتحديث صورتك الشخصية!', 'success');
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const size = 144;
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.72);
+                        setMyProfileAvatar(compressedBase64);
+                        showToast('تم قص وتحديث صورتك الشخصية!', 'success');
+                    } catch (err) {
+                        showToast('تعذر معالجة الصورة، جرّب صورة أخرى', 'warning');
+                    }
                 };
                 img.src = e.target.result;
             };
@@ -796,7 +738,7 @@
         }
 
         /* -----------------------------------------------------------
-           3. بيانات الـ 7 مجالات والـ 200 فئة والأسئلة
+           3. الـ 7 مجالات والـ 200 فئة وبنك الأسئلة
         ----------------------------------------------------------- */
         const SECTIONS = [
             { id: 'sports', name: 'كرة القدم والرياضة', icon: '⚽', range: [1, 30] },
@@ -953,7 +895,7 @@
         }
 
         /* -----------------------------------------------------------
-           4. حالة العميل والغرفة والمزامنة (PeerJS + BroadcastChannel)
+           4. حالة الغرفة وإعدادات الشبكة (STUN/TURN + إعادة اتصال + نبضات)
         ----------------------------------------------------------- */
         const TEAM_PALETTE = [
             { id: 'team-0', name: 'التيم الأزرق 🔵', score: 0, badgeClass: 'from-cyan-500 to-blue-600' },
@@ -962,14 +904,30 @@
             { id: 'team-3', name: 'التيم الذهبي 🟡', score: 0, badgeClass: 'from-amber-500 to-orange-600' }
         ];
 
+        const RTC_ICE_CONFIG = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:global.stun.twilio.com:3478' },
+                {
+                    urls: [
+                        'turn:openrelay.metered.ca:80',
+                        'turn:openrelay.metered.ca:443',
+                        'turns:openrelay.metered.ca:443?transport=tcp'
+                    ],
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                }
+            ]
+        };
+
         const appState = {
-            // هوية اللاعب المحلي
             myClientId: 'u_' + Math.random().toString(36).substring(2, 9),
             myName: 'لاعب جديد',
             myAvatar: PRESET_AVATARS[0].url,
 
-            // إعدادات اللوبي
-            participantMode: 'teams', // 'teams' | 'solo'
+            participantMode: 'teams',
             teamCount: 2,
             teamNames: ['التيم الأزرق 🔵', 'التيم الأحمر 🔴', 'التيم الأخضر 🟢', 'التيم الذهبي 🟡'],
             gameType: 'mix',
@@ -978,22 +936,26 @@
             selectedCategoryIds: new Set(ALL_CATEGORIES.map(c => c.id)),
             modalSectionFilter: 'all',
 
-            // حالة الاتصال والغرفة
             isHost: false,
             roomCode: '',
-            connectedVia: 'محلي', // 'WebRTC' | 'محلي'
+            connectionState: 'idle', // 'connecting' | 'connected' | 'local' | 'reconnecting' | 'error'
+            diagMessage: '',
             peer: null,
             hostConn: null,
-            guestConns: new Map(), // clientId -> DataConnection
+            guestConns: new Map(),
             bcChannel: null,
+            heartbeatInterval: null,
+            reconnectTimeout: null,
+            handshakeTimeout: null,
+            reconnectAttempts: 0,
+            intentionalLeave: false,
 
-            // حالة الغرفة المتزامنة بين الجميع
             room: {
                 code: '',
-                stage: 'waiting', // 'waiting' | 'playing' | 'podium'
+                stage: 'waiting',
                 participantMode: 'teams',
-                teams: [], // { id, name, score, badgeClass }
-                players: [], // { clientId, name, avatar, score, teamId, isHost }
+                teams: [],
+                players: [],
                 currentRound: 1,
                 totalRounds: 10,
                 turnIndex: 0,
@@ -1017,16 +979,13 @@
         function initLobby() {
             const savedName = localStorage.getItem('shabab_game_name');
             const savedAvatar = localStorage.getItem('shabab_game_avatar');
-
             if (savedName) appState.myName = savedName;
             if (savedAvatar) appState.myAvatar = savedAvatar;
 
             document.getElementById('player-nickname-input').value = appState.myName;
             document.getElementById('profile-avatar-preview').src = appState.myAvatar;
 
-            // عرض الصور الرمزية السريعة
-            const presetBar = document.getElementById('preset-avatars-bar');
-            presetBar.innerHTML = PRESET_AVATARS.map(av => `
+            document.getElementById('preset-avatars-bar').innerHTML = PRESET_AVATARS.map(av => `
                 <button type="button" onclick="setMyProfileAvatar('${av.url.replace(/'/g, "\\'")}')" title="${av.label}" class="w-10 h-10 rounded-2xl overflow-hidden border border-white/15 hover:border-cyan-400 transition transform hover:scale-105">
                     <img src="${av.url}" alt="${av.label}" class="w-full h-full object-cover">
                 </button>
@@ -1036,7 +995,6 @@
             renderSectionsQuickGrid();
             updateCategoryCounters();
 
-            // التحقق من وجود كود دعوة في الرابط (?room=XXXX)
             const params = new URLSearchParams(window.location.search);
             const roomParam = params.get('room');
             if (roomParam) {
@@ -1109,8 +1067,7 @@
 
         function renderTeamsInputs() {
             document.getElementById('team-count-label').textContent = appState.teamCount;
-            const list = document.getElementById('teams-inputs-list');
-            list.innerHTML = Array.from({ length: appState.teamCount }, (_, i) => `
+            document.getElementById('teams-inputs-list').innerHTML = Array.from({ length: appState.teamCount }, (_, i) => `
                 <div class="flex items-center gap-2 bg-slate-900/80 p-2.5 rounded-2xl border border-white/10">
                     <span class="w-7 h-7 rounded-xl bg-gradient-to-br ${TEAM_PALETTE[i].badgeClass} flex items-center justify-center text-xs font-black text-white shrink-0">${i + 1}</span>
                     <input type="text" value="${appState.teamNames[i]}" oninput="appState.teamNames[${i}] = this.value" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none">
@@ -1154,8 +1111,7 @@
         }
 
         function renderSectionsQuickGrid() {
-            const grid = document.getElementById('sections-quick-grid');
-            grid.innerHTML = SECTIONS.map(sec => `
+            document.getElementById('sections-quick-grid').innerHTML = SECTIONS.map(sec => `
                 <div onclick="openCategoriesModal('${sec.id}')" class="glass-card rounded-2xl p-3.5 cursor-pointer flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="text-xl">${sec.icon}</span>
@@ -1170,7 +1126,7 @@
         }
 
         /* -----------------------------------------------------------
-           6. مستكشف وبحث الـ 200 فئة
+           6. مستكشف الـ 200 فئة
         ----------------------------------------------------------- */
         function openCategoriesModal(filterSectionId = 'all') {
             SFX.click();
@@ -1278,7 +1234,7 @@
         }
 
         /* -----------------------------------------------------------
-           7. إنشاء الغرفة والانضمام بكود الدعوة + المزامنة (PeerJS & BC)
+           7. إنشاء الغرفة والاتصال المستقر (STUN/TURN + إعادة اتصال + نبضات)
         ----------------------------------------------------------- */
         function generateRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1290,14 +1246,42 @@
 
         function setupBroadcastChannel(code) {
             if (appState.bcChannel) {
-                appState.bcChannel.close();
+                try { appState.bcChannel.close(); } catch (e) {}
             }
             if ('BroadcastChannel' in window) {
                 appState.bcChannel = new BroadcastChannel(`shabab_top10_room_${code}`);
                 appState.bcChannel.onmessage = (event) => {
-                    handleIncomingMessage(event.data, null);
+                    handleIncomingMessage(event.data, null, 'local');
                 };
             }
+        }
+
+        function clearNetworkTimers() {
+            clearInterval(appState.heartbeatInterval);
+            clearTimeout(appState.reconnectTimeout);
+            clearTimeout(appState.handshakeTimeout);
+            appState.heartbeatInterval = null;
+            appState.reconnectTimeout = null;
+            appState.handshakeTimeout = null;
+        }
+
+        function startHeartbeat() {
+            clearInterval(appState.heartbeatInterval);
+            appState.heartbeatInterval = setInterval(() => {
+                if (!appState.room.code) return;
+                if (appState.isHost) {
+                    const pingMsg = { type: 'PING', ts: Date.now() };
+                    appState.guestConns.forEach((conn) => {
+                        if (conn && conn.open) {
+                            try { conn.send(pingMsg); } catch (e) {}
+                        }
+                    });
+                } else {
+                    if (appState.hostConn && appState.hostConn.open) {
+                        try { appState.hostConn.send({ type: 'PING', clientId: appState.myClientId, ts: Date.now() }); } catch (e) {}
+                    }
+                }
+            }, 6000);
         }
 
         function createHostRoom() {
@@ -1308,10 +1292,13 @@
             }
 
             SFX.points();
+            clearNetworkTimers();
+            appState.intentionalLeave = false;
             const code = generateRoomCode();
             appState.isHost = true;
             appState.roomCode = code;
-            appState.connectedVia = 'مضيف محلي';
+            appState.connectionState = 'connecting';
+            appState.diagMessage = 'جاري تهيئة قناة الاتصال المباشر للمضيف...';
 
             const teams = appState.participantMode === 'teams'
                 ? Array.from({ length: appState.teamCount }, (_, i) => ({
@@ -1352,6 +1339,7 @@
 
             setupBroadcastChannel(code);
             initHostPeer(code);
+            startHeartbeat();
             enterRoomScreen();
             broadcastRoomState();
             showToast(`تم إنشاء الغرفة بكود: ${code}`, 'success');
@@ -1360,27 +1348,31 @@
         function initHostPeer(code) {
             if (appState.peer) {
                 try { appState.peer.destroy(); } catch (e) {}
+                appState.peer = null;
             }
             if (typeof Peer === 'undefined') {
-                appState.connectedVia = 'تبويبات/محلي';
+                appState.connectionState = 'local';
+                appState.diagMessage = 'يعمل في وضع التبويبات المحلية (PeerJS غير متاح).';
                 renderRoomUI();
                 return;
             }
 
             const peerId = `shabab-room-${code.replace(/[^A-Z0-9]/gi, '')}`;
-            const peer = new Peer(peerId);
+            const peer = new Peer(peerId, { config: RTC_ICE_CONFIG, debug: 0 });
             appState.peer = peer;
 
             peer.on('open', () => {
-                appState.connectedVia = 'WebRTC مباشر';
+                appState.connectionState = 'connected';
+                appState.diagMessage = 'الغرفة متاحة على الإنترنت (STUN/TURN نشط) وجاهزة لدخول خوياك.';
                 renderRoomUI();
             });
 
             peer.on('connection', (conn) => {
                 conn.on('open', () => {
-                    conn.on('data', (msg) => handleIncomingMessage(msg, conn));
-                    // إرسال الحالة الحالية للضيف الجديد
-                    conn.send({ type: 'ROOM_STATE', state: appState.room });
+                    conn.on('data', (msg) => handleIncomingMessage(msg, conn, 'webrtc'));
+                    try {
+                        conn.send({ type: 'ROOM_STATE', state: appState.room });
+                    } catch (e) {}
                 });
                 conn.on('close', () => {
                     for (const [cid, c] of appState.guestConns.entries()) {
@@ -1390,26 +1382,44 @@
                         }
                     }
                 });
+                conn.on('error', () => {
+                    // لا نقطع الغرفة بسبب خطأ اتصال فردي بضيف
+                });
             });
 
-            peer.on('error', () => {
-                appState.connectedVia = 'تبويبات/محلي';
+            peer.on('error', (err) => {
+                if (err && err.type === 'unavailable-id') {
+                    appState.connectionState = 'local';
+                    appState.diagMessage = 'هذا الكود مستخدم حالياً في تبويب آخر؛ المزامنة المحلية مفعّلة.';
+                } else {
+                    appState.connectionState = 'local';
+                    appState.diagMessage = 'تعذر الاتصال بخادم الإشارة الخارجي؛ المزامنة المحلية والتبويبات نشطة.';
+                }
                 renderRoomUI();
             });
         }
 
-        function joinRoomByCode() {
-            const rawCode = document.getElementById('join-code-input').value.trim().toUpperCase();
+        function joinRoomByCode(isRetry = false) {
+            const rawCode = (isRetry ? appState.roomCode : document.getElementById('join-code-input').value).trim().toUpperCase();
             if (!rawCode || rawCode.length < 4) {
                 showToast('أدخل كود الدعوة بشكل صحيح!', 'error');
                 return;
             }
 
-            SFX.click();
+            if (!isRetry) {
+                SFX.click();
+                appState.intentionalLeave = false;
+                appState.reconnectAttempts = 0;
+            }
+
+            clearNetworkTimers();
             appState.isHost = false;
             appState.roomCode = rawCode;
             appState.room.code = rawCode;
-            appState.connectedVia = 'جاري الاتصال...';
+            appState.connectionState = isRetry ? 'reconnecting' : 'connecting';
+            appState.diagMessage = isRetry
+                ? `جاري إعادة محاولة الاتصال بالغرفة ${rawCode} (محاولة ${appState.reconnectAttempts})...`
+                : `جاري الاتصال بالمضيف عبر الكود ${rawCode}...`;
 
             setupBroadcastChannel(rawCode);
             enterRoomScreen();
@@ -1426,68 +1436,141 @@
                 }
             };
 
-            // إرسال طلب الانضمام عبر BroadcastChannel (لنفس المتصفح/التبويبات)
             if (appState.bcChannel) {
-                appState.bcChannel.postMessage(joinPayload);
+                try { appState.bcChannel.postMessage(joinPayload); } catch (e) {}
             }
 
-            // الاتصال عبر PeerJS (للأجهزة المختلفة عبر الإنترنت)
             if (typeof Peer !== 'undefined') {
+                if (appState.hostConn) {
+                    try { appState.hostConn.close(); } catch (e) {}
+                    appState.hostConn = null;
+                }
                 if (appState.peer) {
                     try { appState.peer.destroy(); } catch (e) {}
+                    appState.peer = null;
                 }
-                const peer = new Peer();
+
+                const peer = new Peer({ config: RTC_ICE_CONFIG, debug: 0 });
                 appState.peer = peer;
 
+                // مهلة مصافحة 12 ثانية قبل الإبلاغ أو إعادة المحاولة
+                appState.handshakeTimeout = setTimeout(() => {
+                    if (!appState.isHost && appState.connectionState !== 'connected') {
+                        if (appState.room.players && appState.room.players.length > 0) {
+                            appState.connectionState = 'local';
+                            appState.diagMessage = 'متصل عبر القناة المحلية للتبويبات؛ اضغط إعادة المحاولة لمزامنة الإنترنت.';
+                        } else {
+                            appState.connectionState = 'error';
+                            appState.diagMessage = 'تأخر رد المضيف (قد يكون الكود خاطئاً أو الشبكة مقيدة). يمكنك إعادة المحاولة.';
+                        }
+                        renderRoomUI();
+                    }
+                }, 12000);
+
                 peer.on('open', () => {
+                    if (appState.intentionalLeave) return;
                     const targetPeerId = `shabab-room-${rawCode.replace(/[^A-Z0-9]/gi, '')}`;
                     const conn = peer.connect(targetPeerId, { reliable: true });
                     appState.hostConn = conn;
 
                     conn.on('open', () => {
-                        appState.connectedVia = 'WebRTC مباشر';
-                        conn.send(joinPayload);
+                        clearTimeout(appState.handshakeTimeout);
+                        appState.reconnectAttempts = 0;
+                        appState.connectionState = 'connected';
+                        appState.diagMessage = 'متصل مباشرة بالمضيف عبر WebRTC.';
+                        try { conn.send(joinPayload); } catch (e) {}
+                        startHeartbeat();
                         renderRoomUI();
-                        showToast(`تم الاتصال بالغرفة ${rawCode}!`, 'success');
+                        if (!isRetry) showToast(`تم الاتصال بالغرفة ${rawCode}!`, 'success');
                     });
 
-                    conn.on('data', (msg) => handleIncomingMessage(msg, conn));
+                    conn.on('data', (msg) => handleIncomingMessage(msg, conn, 'webrtc'));
 
                     conn.on('close', () => {
-                        showToast('تم قطع الاتصال بالمضيف', 'warning');
+                        if (appState.intentionalLeave || appState.isHost) return;
+                        scheduleGuestReconnect();
+                    });
+
+                    conn.on('error', () => {
+                        if (appState.intentionalLeave || appState.isHost) return;
+                        scheduleGuestReconnect();
                     });
                 });
 
-                peer.on('error', () => {
-                    appState.connectedVia = 'وضع محلي/تبويب';
+                peer.on('error', (err) => {
+                    if (appState.intentionalLeave || appState.isHost) return;
+                    clearTimeout(appState.handshakeTimeout);
+                    const errType = err && err.type ? err.type : 'unknown';
+                    if (errType === 'peer-unavailable') {
+                        appState.connectionState = 'error';
+                        appState.diagMessage = `لم يتم العثور على غرفة نشطة بالكود (${rawCode}). تأكد من أن المضيف أنشأ الغرفة ولم يغلقها.`;
+                    } else {
+                        scheduleGuestReconnect();
+                    }
                     renderRoomUI();
                 });
+            } else {
+                appState.connectionState = 'local';
+                appState.diagMessage = 'متصل عبر القناة المحلية (BroadcastChannel).';
+                renderRoomUI();
+            }
+        }
+
+        function scheduleGuestReconnect() {
+            if (appState.intentionalLeave || appState.isHost || !appState.roomCode) return;
+            if (appState.reconnectAttempts >= 3) {
+                appState.connectionState = 'error';
+                appState.diagMessage = 'انقطع الاتصال بالمضيف. اضغط "إعادة محاولة الاتصال" للاتصال مجدداً.';
+                renderRoomUI();
+                return;
+            }
+            appState.reconnectAttempts++;
+            appState.connectionState = 'reconnecting';
+            appState.diagMessage = `تذبذب في الاتصال؛ جاري إعادة المحاولة تلقائياً (${appState.reconnectAttempts}/3)...`;
+            renderRoomUI();
+
+            clearTimeout(appState.reconnectTimeout);
+            appState.reconnectTimeout = setTimeout(() => {
+                if (!appState.intentionalLeave && !appState.isHost && appState.roomCode) {
+                    joinRoomByCode(true);
+                }
+            }, 2200);
+        }
+
+        function retryRoomConnection() {
+            SFX.click();
+            if (appState.isHost) {
+                appState.diagMessage = 'جاري إعادة تهيئة قناة المضيف...';
+                initHostPeer(appState.roomCode);
+                broadcastRoomState();
+            } else {
+                appState.reconnectAttempts = 0;
+                joinRoomByCode(true);
             }
         }
 
         function sendToHost(payload) {
             if (appState.isHost) {
-                handleIncomingMessage(payload, null);
+                handleIncomingMessage(payload, null, 'host');
                 return;
             }
             if (appState.hostConn && appState.hostConn.open) {
-                appState.hostConn.send(payload);
+                try { appState.hostConn.send(payload); } catch (e) {}
             }
             if (appState.bcChannel) {
-                appState.bcChannel.postMessage(payload);
+                try { appState.bcChannel.postMessage(payload); } catch (e) {}
             }
         }
 
         function broadcastRoomState() {
             if (!appState.isHost) return;
             const packet = { type: 'ROOM_STATE', state: appState.room };
-
             if (appState.bcChannel) {
-                appState.bcChannel.postMessage(packet);
+                try { appState.bcChannel.postMessage(packet); } catch (e) {}
             }
             appState.guestConns.forEach((conn) => {
                 if (conn && conn.open) {
-                    conn.send(packet);
+                    try { conn.send(packet); } catch (e) {}
                 }
             });
             renderRoomUI();
@@ -1495,18 +1578,37 @@
 
         function broadcastEvent(eventPayload) {
             if (!appState.isHost) return;
-            if (appState.bcChannel) appState.bcChannel.postMessage(eventPayload);
+            if (appState.bcChannel) {
+                try { appState.bcChannel.postMessage(eventPayload); } catch (e) {}
+            }
             appState.guestConns.forEach((conn) => {
-                if (conn && conn.open) conn.send(eventPayload);
+                if (conn && conn.open) {
+                    try { conn.send(eventPayload); } catch (e) {}
+                }
             });
         }
 
-        function handleIncomingMessage(msg, conn) {
+        function handleIncomingMessage(msg, conn, source = 'webrtc') {
             if (!msg || !msg.type) return;
+
+            if (msg.type === 'PING') {
+                if (appState.isHost && conn && conn.open) {
+                    try { conn.send({ type: 'PONG', ts: Date.now() }); } catch (e) {}
+                }
+                return;
+            }
+
+            if (msg.type === 'PONG') {
+                if (!appState.isHost && appState.connectionState !== 'connected') {
+                    appState.connectionState = 'connected';
+                    appState.diagMessage = 'متصل ومستقر.';
+                    renderRoomUI();
+                }
+                return;
+            }
 
             if (msg.type === 'ROOM_STATE') {
                 if (appState.isHost) return;
-                // التحقق مما إذا تم طرد اللاعب الحالي
                 const stillInRoom = msg.state.players.some(p => p.clientId === appState.myClientId);
                 if (!stillInRoom && msg.state.players.length > 0) {
                     SFX.buzzer();
@@ -1515,6 +1617,13 @@
                     return;
                 }
                 appState.room = msg.state;
+                if (source === 'webrtc') {
+                    appState.connectionState = 'connected';
+                    appState.diagMessage = 'متصل مباشرة بالمضيف عبر WebRTC.';
+                } else if (appState.connectionState !== 'connected') {
+                    appState.connectionState = 'local';
+                    appState.diagMessage = 'متزامن عبر القناة المحلية.';
+                }
                 renderRoomUI();
                 return;
             }
@@ -1536,7 +1645,6 @@
                 return;
             }
 
-            // الرسائل التي يعالجها المضيف
             if (!appState.isHost) return;
 
             if (msg.type === 'PLAYER_JOIN' && msg.player) {
@@ -1590,7 +1698,7 @@
         }
 
         /* -----------------------------------------------------------
-           8. صلاحيات المضيف: تبديل التيمات، الطرد، منح النقاط، وإدارة الجولات
+           8. صلاحيات المضيف: التيمات، الطرد، النقاط، والجولات
         ----------------------------------------------------------- */
         function hostAssignTeam(targetClientId, newTeamId) {
             if (!appState.isHost) return;
@@ -1612,13 +1720,14 @@
             const kickedName = player.name;
             appState.room.players = appState.room.players.filter(p => p.clientId !== targetClientId);
 
-            // إرسال إشعار الطرد للجميع وللمطرود
             const kickMsg = { type: 'PLAYER_KICKED', targetClientId, targetName: kickedName };
-            if (appState.bcChannel) appState.bcChannel.postMessage(kickMsg);
+            if (appState.bcChannel) {
+                try { appState.bcChannel.postMessage(kickMsg); } catch (e) {}
+            }
             const conn = appState.guestConns.get(targetClientId);
             if (conn && conn.open) {
-                conn.send(kickMsg);
-                setTimeout(() => { try { conn.close(); } catch (e) {} }, 200);
+                try { conn.send(kickMsg); } catch (e) {}
+                setTimeout(() => { try { conn.close(); } catch (e) {} }, 250);
             }
             appState.guestConns.delete(targetClientId);
 
@@ -1810,7 +1919,6 @@
                 const player = appState.room.players.find(p => p.clientId === id);
                 if (!player) return;
                 player.score = Math.max(0, player.score + delta);
-                // إذا كان منتمياً لتيم، أضف النقاط للتيم أيضاً في وضع التيمات
                 if (appState.room.participantMode === 'teams' && player.teamId) {
                     const team = appState.room.teams.find(t => t.id === player.teamId);
                     if (team) team.score = Math.max(0, team.score + delta);
@@ -1836,7 +1944,7 @@
         }
 
         /* -----------------------------------------------------------
-           9. مؤقت الجولة المتزامن
+           9. مؤقت الجولة
         ----------------------------------------------------------- */
         function startHostTimerLoop() {
             clearInterval(appState.hostTimerInterval);
@@ -1873,7 +1981,7 @@
         }
 
         /* -----------------------------------------------------------
-           10. رسم واجهة الغرفة واللعب والتتويج للجميع
+           10. رسم واجهة الغرفة واللعب والتتويج
         ----------------------------------------------------------- */
         function enterRoomScreen() {
             document.getElementById('lobby-screen').classList.add('hidden');
@@ -1893,6 +2001,33 @@
             renderRoomUI();
         }
 
+        function renderConnectionStatusUI() {
+            const dot = document.getElementById('sync-status-dot');
+            const badge = document.getElementById('room-sync-mode-badge');
+            const diag = document.getElementById('connection-diag-msg');
+            const retryBtn = document.getElementById('retry-conn-btn');
+
+            diag.textContent = appState.diagMessage || '';
+
+            if (appState.connectionState === 'connected') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                badge.textContent = '🌐 WebRTC متصل';
+                retryBtn.classList.add('hidden');
+            } else if (appState.connectionState === 'connecting' || appState.connectionState === 'reconnecting') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+                badge.textContent = appState.connectionState === 'reconnecting' ? '🔄 إعادة اتصال...' : '⏳ جاري الاتصال...';
+                retryBtn.classList.add('hidden');
+            } else if (appState.connectionState === 'error') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                badge.textContent = '⚠️ مشكلة اتصال';
+                retryBtn.classList.remove('hidden');
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
+                badge.textContent = '🖥️ وضع محلي/تبويب';
+                retryBtn.classList.remove('hidden');
+            }
+        }
+
         function renderRoomUI() {
             const r = appState.room;
             if (!r || !r.code) return;
@@ -1909,12 +2044,10 @@
             document.getElementById('header-room-code').textContent = r.code;
             document.getElementById('connected-players-count').textContent = r.players.length;
             document.getElementById('roster-count').textContent = r.players.length;
-            document.getElementById('room-sync-mode-badge').textContent = `🌐 ${appState.connectedVia}`;
+            document.getElementById('room-stage-badge').textContent = r.stage === 'waiting' ? '⏳ غرفة الانتظار' : '🔥 جولة نشطة';
 
-            const stageBadge = document.getElementById('room-stage-badge');
-            stageBadge.textContent = r.stage === 'waiting' ? '⏳ غرفة الانتظار' : '🔥 جولة نشطة';
+            renderConnectionStatusUI();
 
-            // أزرار المضيف العلوية
             document.getElementById('host-start-game-btn').classList.toggle('hidden', !appState.isHost || r.stage !== 'waiting');
             document.getElementById('host-reroll-btn').classList.toggle('hidden', !appState.isHost || r.stage !== 'playing');
             document.getElementById('host-next-round-btn').classList.toggle('hidden', !appState.isHost || r.stage !== 'playing');
@@ -1925,7 +2058,6 @@
             document.getElementById('host-trivia-actions').classList.toggle('hidden', !appState.isHost);
             document.getElementById('guest-waiting-hint').classList.toggle('hidden', appState.isHost || r.stage !== 'waiting');
 
-            // شريط المؤقت
             const timerBox = document.getElementById('timer-container');
             if (r.stage === 'playing' && appState.timerDuration > 0) {
                 timerBox.classList.remove('hidden');
@@ -1938,7 +2070,6 @@
                 timerBox.classList.add('hidden');
             }
 
-            // التبديل بين غرفة الانتظار وساحة اللعب
             document.getElementById('waiting-room-panel').classList.toggle('hidden', r.stage !== 'waiting');
             document.getElementById('active-match-panel').classList.toggle('hidden', r.stage !== 'playing');
 
@@ -2046,13 +2177,10 @@
 
         function renderPlayersRoster() {
             const r = appState.room;
-            const list = document.getElementById('room-players-list');
-
-            list.innerHTML = r.players.map(p => {
+            document.getElementById('room-players-list').innerHTML = r.players.map(p => {
                 const team = r.teams.find(t => t.id === p.teamId);
                 const isMe = p.clientId === appState.myClientId;
 
-                // خيارات تبديل التيمات للمضيف
                 let teamSelectHtml = '';
                 if (appState.isHost) {
                     const options = r.teams.map(t => `<option value="${t.id}" ${p.teamId === t.id ? 'selected' : ''}>${t.name}</option>`).join('');
@@ -2097,10 +2225,9 @@
         function renderQuickAwardTargets() {
             if (!appState.isHost) return;
             const r = appState.room;
-            const container = document.getElementById('quick-award-targets');
             const pts = appState.quickAwardValue;
-
             let html = '';
+
             if (r.participantMode === 'teams' && r.teams.length) {
                 html += r.teams.map(t => `
                     <button onclick="hostAwardPoints('team', '${t.id}', ${pts})" class="px-3.5 py-2 rounded-xl bg-gradient-to-l ${t.badgeClass} hover:opacity-95 text-white font-black text-xs shadow transition">
@@ -2115,7 +2242,7 @@
                 </button>
             `).join('');
 
-            container.innerHTML = html;
+            document.getElementById('quick-award-targets').innerHTML = html;
         }
 
         /* -----------------------------------------------------------
@@ -2207,7 +2334,9 @@
         }
 
         function leaveOrEndSession(silent = false) {
+            appState.intentionalLeave = true;
             clearInterval(appState.hostTimerInterval);
+            clearNetworkTimers();
             if (!silent) SFX.click();
 
             if (appState.isHost && appState.room.code) {
@@ -2233,6 +2362,8 @@
             appState.roomCode = '';
             appState.room.code = '';
             appState.room.stage = 'waiting';
+            appState.connectionState = 'idle';
+            appState.diagMessage = '';
 
             document.getElementById('room-screen').classList.add('hidden');
             document.getElementById('podium-screen').classList.add('hidden');
